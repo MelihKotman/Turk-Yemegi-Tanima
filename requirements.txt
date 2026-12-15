@@ -1,0 +1,12 @@
+torch>=2.2
+torchvision>=0.17
+numpy
+pandas
+pyarrow
+scikit-learn
+scipy
+matplotlib
+Pillow
+PySide6
+PySide6-Addons
+huggingface_hub

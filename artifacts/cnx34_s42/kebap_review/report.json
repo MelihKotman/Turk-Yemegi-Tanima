@@ -1,0 +1,12 @@
+{
+ "run": "cnx34_s42",
+ "kebap_train_images": 686,
+ "min_prob": 0.8,
+ "flagged": {
+  "Adana Kebap": 0,
+  "İskender": 0,
+  "Döner": 0
+ },
+ "flagged_total": 0,
+ "remaining_kebap": 686
+}

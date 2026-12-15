@@ -1,0 +1,176 @@
+{
+ "run": "r18_160_preview",
+ "method": "energy",
+ "threshold": 2.1664175987243652,
+ "retention_target": 0.9,
+ "calib_auroc_by_method": {
+  "msp": 0.8428041853512706,
+  "maxlogit": 0.8696360239162929,
+  "energy": 0.8727817638266069,
+  "mahalanobis": 0.8319222720478326
+ },
+ "per_set": {
+  "cifar10": {
+   "msp": {
+    "auroc": 0.9375037369207775,
+    "fpr_at_95tpr": 0.36666666666666664,
+    "n": 300
+   },
+   "maxlogit": {
+    "auroc": 0.9367144992526159,
+    "fpr_at_95tpr": 0.38333333333333336,
+    "n": 300
+   },
+   "energy": {
+    "auroc": 0.9142062780269059,
+    "fpr_at_95tpr": 0.6433333333333333,
+    "n": 300
+   },
+   "mahalanobis": {
+    "auroc": 0.7447174887892376,
+    "fpr_at_95tpr": 0.8766666666666667,
+    "n": 300
+   },
+   "rejected_at_threshold": 0.6766666666666666
+  },
+  "tiny-imagenet": {
+   "msp": {
+    "auroc": 0.8124185351270553,
+    "fpr_at_95tpr": 0.7566666666666667,
+    "n": 300
+   },
+   "maxlogit": {
+    "auroc": 0.8315695067264575,
+    "fpr_at_95tpr": 0.6666666666666666,
+    "n": 300
+   },
+   "energy": {
+    "auroc": 0.834457399103139,
+    "fpr_at_95tpr": 0.6866666666666666,
+    "n": 300
+   },
+   "mahalanobis": {
+    "auroc": 0.9087025411061286,
+    "fpr_at_95tpr": 0.52,
+    "n": 300
+   },
+   "rejected_at_threshold": 0.45666666666666667
+  },
+  "flowers": {
+   "msp": {
+    "auroc": 0.7623198804185353,
+    "fpr_at_95tpr": 0.81,
+    "n": 300
+   },
+   "maxlogit": {
+    "auroc": 0.83149177877429,
+    "fpr_at_95tpr": 0.7033333333333334,
+    "n": 300
+   },
+   "energy": {
+    "auroc": 0.8596562032884902,
+    "fpr_at_95tpr": 0.6233333333333333,
+    "n": 300
+   },
+   "mahalanobis": {
+    "auroc": 0.9390493273542599,
+    "fpr_at_95tpr": 0.37,
+    "n": 300
+   },
+   "rejected_at_threshold": 0.55
+  },
+  "food101": {
+   "msp": {
+    "auroc": 0.8622062780269057,
+    "fpr_at_95tpr": 0.6,
+    "n": 300
+   },
+   "maxlogit": {
+    "auroc": 0.8844125560538116,
+    "fpr_at_95tpr": 0.5333333333333333,
+    "n": 300
+   },
+   "energy": {
+    "auroc": 0.8862571001494768,
+    "fpr_at_95tpr": 0.54,
+    "n": 300
+   },
+   "mahalanobis": {
+    "auroc": 0.7180478325859492,
+    "fpr_at_95tpr": 0.8633333333333333,
+    "n": 300
+   },
+   "rejected_at_threshold": 0.6333333333333333
+  },
+  "_mean_auroc": {
+   "msp": 0.8436121076233185,
+   "maxlogit": 0.8710470852017937,
+   "energy": 0.873644245142003,
+   "mahalanobis": 0.8276292974588939
+  }
+ },
+ "id_test": {
+  "n": 1113,
+  "accuracy_all": 0.839173405211141,
+  "false_reject_rate": 0.11141060197663971,
+  "selective_accuracy": 0.8827098078867543,
+  "coverage": 0.8885893980233602,
+  "wrong_rejected": 0.35195530726256985
+ },
+ "external_baklava": {
+  "n": 200,
+  "top1_is_baklava": 0.765,
+  "accepted": 0.815,
+  "accepted_and_correct": 0.68
+ },
+ "tradeoff": {
+  "0.95": {
+   "threshold": 1.929776906967163,
+   "id_test_false_reject": 0.05929919137466307,
+   "id_test_selective_acc": 0.8662846227316141,
+   "ood_rejected": {
+    "cifar10": 0.3566666666666667,
+    "tiny-imagenet": 0.31333333333333335,
+    "flowers": 0.37666666666666665,
+    "food101": 0.46
+   },
+   "baklava_accepted": 0.865
+  },
+  "0.90": {
+   "threshold": 2.1664175987243652,
+   "id_test_false_reject": 0.11141060197663971,
+   "id_test_selective_acc": 0.8827098078867543,
+   "ood_rejected": {
+    "cifar10": 0.6766666666666666,
+    "tiny-imagenet": 0.45666666666666667,
+    "flowers": 0.55,
+    "food101": 0.6333333333333333
+   },
+   "baklava_accepted": 0.815
+  },
+  "0.80": {
+   "threshold": 2.501485586166382,
+   "id_test_false_reject": 0.21203953279424978,
+   "id_test_selective_acc": 0.9042189281641961,
+   "ood_rejected": {
+    "cifar10": 0.9466666666666667,
+    "tiny-imagenet": 0.69,
+    "flowers": 0.7366666666666667,
+    "food101": 0.8233333333333334
+   },
+   "baklava_accepted": 0.66
+  },
+  "0.70": {
+   "threshold": 2.819798469543457,
+   "id_test_false_reject": 0.3297394429469901,
+   "id_test_selective_acc": 0.9302949061662198,
+   "ood_rejected": {
+    "cifar10": 0.9833333333333333,
+    "tiny-imagenet": 0.83,
+    "flowers": 0.8666666666666667,
+    "food101": 0.9133333333333333
+   },
+   "baklava_accepted": 0.55
+  }
+ }
+}

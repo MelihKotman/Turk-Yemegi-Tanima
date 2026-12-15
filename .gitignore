@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+data/raw/
+artifacts/*/best.pt
+artifacts/*.log
+*.pt
+.DS_Store
+data/
+artifacts/*/ood_stats.npz
+.venv/

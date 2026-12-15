@@ -1,0 +1,5 @@
+time,run,model,img_size,batch,epochs_head,epochs_ft,lr_head,lr_ft,seed,n_train,n_val,n_test,val_acc,val_macro_f1,test_acc,test_macro_f1,test_mcc,best_epoch,minutes,notes
+2026-12-03 19:01,r18_160_preview,resnet18,160,64,2,3,0.001,0.0002,42,9099,1115,1113,0.8619,0.8618,0.8392,0.832,0.8322,5,23.95,"CPU önizleme koşusu (sandbox), nihai sonuç değil"
+2026-12-04 15:43,cnx_s42,convnext_tiny,224,32,3,12,0.001,0.0002,42,9099,1115,1113,0.9265,0.9261,0.9075,0.9063,0.9033,13,181.24,
+2026-12-07 22:39,cnx34_s42,convnext_tiny,224,32,3,12,0.001,0.0002,42,11208,1562,1557,0.9078,0.9087,0.8921,0.8919,0.8887,12,289.6,
+2026-12-10 18:26,cnn_s42,simple_cnn,160,64,0,40,0.001,0.002,42,11208,1562,1557,0.7702,0.7735,0.7527,0.7521,0.7449,38,81.75,

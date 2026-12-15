@@ -1,0 +1,176 @@
+{
+ "run": "cnx34_s42",
+ "method": "msp",
+ "threshold": 0.550262987613678,
+ "retention_target": 0.9,
+ "calib_auroc_by_method": {
+  "msp": 0.9568501920614596,
+  "maxlogit": 0.9558392018779343,
+  "energy": 0.9507762483994877,
+  "mahalanobis": 0.9431065941101152
+ },
+ "per_set": {
+  "cifar10": {
+   "msp": {
+    "auroc": 0.9745027742210841,
+    "fpr_at_95tpr": 0.14333333333333334,
+    "n": 300
+   },
+   "maxlogit": {
+    "auroc": 0.9740396927016646,
+    "fpr_at_95tpr": 0.13666666666666666,
+    "n": 300
+   },
+   "energy": {
+    "auroc": 0.9683504054630816,
+    "fpr_at_95tpr": 0.15,
+    "n": 300
+   },
+   "mahalanobis": {
+    "auroc": 0.9907469056764832,
+    "fpr_at_95tpr": 0.02666666666666667,
+    "n": 300
+   },
+   "rejected_at_threshold": 0.9233333333333333
+  },
+  "tiny-imagenet": {
+   "msp": {
+    "auroc": 0.953544600938967,
+    "fpr_at_95tpr": 0.26666666666666666,
+    "n": 300
+   },
+   "maxlogit": {
+    "auroc": 0.9460862142552284,
+    "fpr_at_95tpr": 0.25333333333333335,
+    "n": 300
+   },
+   "energy": {
+    "auroc": 0.9376504481434059,
+    "fpr_at_95tpr": 0.2833333333333333,
+    "n": 300
+   },
+   "mahalanobis": {
+    "auroc": 0.9826973965002134,
+    "fpr_at_95tpr": 0.07333333333333333,
+    "n": 300
+   },
+   "rejected_at_threshold": 0.8666666666666667
+  },
+  "flowers": {
+   "msp": {
+    "auroc": 0.9735531370038413,
+    "fpr_at_95tpr": 0.17333333333333334,
+    "n": 300
+   },
+   "maxlogit": {
+    "auroc": 0.9724157063593684,
+    "fpr_at_95tpr": 0.16666666666666666,
+    "n": 300
+   },
+   "energy": {
+    "auroc": 0.965836534357661,
+    "fpr_at_95tpr": 0.18666666666666668,
+    "n": 300
+   },
+   "mahalanobis": {
+    "auroc": 0.9509667093469909,
+    "fpr_at_95tpr": 0.29333333333333333,
+    "n": 300
+   },
+   "rejected_at_threshold": 0.9066666666666666
+  },
+  "food101": {
+   "msp": {
+    "auroc": 0.9180473751600512,
+    "fpr_at_95tpr": 0.4633333333333333,
+    "n": 300
+   },
+   "maxlogit": {
+    "auroc": 0.9190951771233462,
+    "fpr_at_95tpr": 0.41333333333333333,
+    "n": 300
+   },
+   "energy": {
+    "auroc": 0.9193469910371319,
+    "fpr_at_95tpr": 0.41,
+    "n": 300
+   },
+   "mahalanobis": {
+    "auroc": 0.8483183952198037,
+    "fpr_at_95tpr": 0.7866666666666666,
+    "n": 300
+   },
+   "rejected_at_threshold": 0.7033333333333334
+  },
+  "_mean_auroc": {
+   "msp": 0.9549119718309859,
+   "maxlogit": 0.9529091976099019,
+   "energy": 0.9477960947503201,
+   "mahalanobis": 0.9431823516858728
+  }
+ },
+ "id_test": {
+  "n": 1557,
+  "accuracy_all": 0.8921001926782274,
+  "false_reject_rate": 0.10789980732177264,
+  "selective_accuracy": 0.9445644348452124,
+  "coverage": 0.8921001926782274,
+  "wrong_rejected": 0.5416666666666666
+ },
+ "external_baklava": {
+  "n": 200,
+  "top1_is_baklava": 0.77,
+  "accepted": 0.805,
+  "accepted_and_correct": 0.695
+ },
+ "tradeoff": {
+  "0.95": {
+   "threshold": 0.39448538422584534,
+   "id_test_false_reject": 0.05523442517662171,
+   "id_test_selective_acc": 0.9218218898708361,
+   "ood_rejected": {
+    "cifar10": 0.8566666666666667,
+    "tiny-imagenet": 0.7333333333333333,
+    "flowers": 0.8266666666666667,
+    "food101": 0.5366666666666666
+   },
+   "baklava_accepted": 0.915
+  },
+  "0.90": {
+   "threshold": 0.550262987613678,
+   "id_test_false_reject": 0.10789980732177264,
+   "id_test_selective_acc": 0.9445644348452124,
+   "ood_rejected": {
+    "cifar10": 0.9233333333333333,
+    "tiny-imagenet": 0.8666666666666667,
+    "flowers": 0.9066666666666666,
+    "food101": 0.7033333333333334
+   },
+   "baklava_accepted": 0.805
+  },
+  "0.80": {
+   "threshold": 0.7569546699523926,
+   "id_test_false_reject": 0.20616570327552985,
+   "id_test_selective_acc": 0.9652103559870551,
+   "ood_rejected": {
+    "cifar10": 0.99,
+    "tiny-imagenet": 0.9466666666666667,
+    "flowers": 0.99,
+    "food101": 0.8966666666666666
+   },
+   "baklava_accepted": 0.575
+  },
+  "0.70": {
+   "threshold": 0.8362866044044495,
+   "id_test_false_reject": 0.3114964675658317,
+   "id_test_selective_acc": 0.9748134328358209,
+   "ood_rejected": {
+    "cifar10": 0.99,
+    "tiny-imagenet": 0.97,
+    "flowers": 0.9966666666666667,
+    "food101": 0.9566666666666667
+   },
+   "baklava_accepted": 0.43
+  }
+ }
+}
