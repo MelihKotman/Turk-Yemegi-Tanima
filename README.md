@@ -1,131 +1,142 @@
 # Türk Yemeği Tanıma
 
-Tabağın fotoğrafından 25 (genişletmeyle 34) Türk yemeğinden hangisi olduğunu söyleyen masaüstü uygulaması. Yapay Sinir Ağları dersi vize sonrası projesi.
+Bir tabak fotoğrafına bakıp **34 Türk yemeğinden** hangisi olduğunu söyleyen masaüstü uygulaması. Model, PyTorch ile **sıfırdan yazılmış sade bir CNN** (önceden eğitilmiş ağırlık yok, 2,36 milyon parametre). Bolu Abant İzzet Baysal Üniversitesi, Yapay Sinir Ağları dersi vize sonrası projesi.
 
-**Kullanım:** "Tabağı kameraya tut (ya da internetten bir görseli yapıştır), yemeğin adını söylesin."
+Fotoğrafı dosyadan, panodan, internet adresinden (URL), sürükle-bırakla ya da laptop kamerasından verebilirsin. Uygulama en olası yemeği, güven yüzdesini ve ilk üç tahmini gösterir; güven düşükse "Tanımıyorum" der.
 
-## Durum
+![Tanı ekranı](docs/arayuz_tani.png)
 
-| Parça | Durum |
+| Sonuçlar sekmesi | "Model nasıl çalışıyor" sekmesi |
 |---|---|
-| Veri indirme + kopya (sızıntı) temizliği | Hazır, gerçek veriyle çalıştırıldı |
-| Eğitim (2 aşamalı transfer learning), 4 omurga seçeneği | Hazır; duman testi geçti |
-| Metrikler (doğruluk, makro P/R/F1, MCC, top-3, ECE, bootstrap GA, McNemar) | Hazır |
-| GUI (dosya, pano, URL, sürükle-bırak, kamera + canlı tahmin, Grad-CAM) | Hazır; kamera gerçek cihazda denenmeli |
-| Önizleme koşusu (resnet18, 160 px, 5 epoch, CPU) | Bitti, aşağıda. **Nihai sonuç değil.** |
-| Nihai eğitim koşuları (4 omurga, 3 tohum, ablasyonlar) | **Yapılmadı** (laptopta çalıştırılacak, bkz. CLAUDE.md "Yapılacaklar") |
+| ![Sonuçlar](docs/arayuz_sonuc.png) | ![Model nasıl çalışıyor](docs/arayuz_nasil.png) |
 
-### Önizleme sonucu (temizlenmiş test kümesi, 1113 görüntü)
+## Sonuçlar (test kümesi, 1 557 fotoğraf)
 
-resnet18, 160 px, 2 epoch kafa + 3 epoch ince ayar, tek tohum. Hiperparametre araması yok.
+Model `cnn_s42` (tek tohum, 40 epoch, en iyi epoch 38). Test kümesine yalnızca eğitim bittikten sonra bir kez bakıldı; epoch seçimi doğrulama kümesine göre yapıldı.
 
-| Metrik | Değer |
+| Metrik | Değer | %95 güven aralığı (bootstrap) |
+|---|---|---|
+| Doğruluk | 0,753 | 0,732 – 0,774 |
+| Makro-F1 | 0,752 | 0,728 – 0,771 |
+| MCC | 0,745 | |
+| İlk 3 doğruluğu | 0,910 | |
+| ECE (güven kalibrasyonu, düşük iyi) | 0,077 | |
+
+Rastgele tahmin 34 sınıfta yaklaşık %2,9'dur.
+
+- **En zayıf sınıflar (F1):** Kebap 0,56, Döner 0,59, Karnıyarık 0,62, Kokoreç 0,62, Tantuni 0,62.
+- **En çok karışan çiftler (gerçek → tahmin):** Tantuni → Kokoreç (10), Döner → İskender (9), Kebap → İzmir Köfte (6), Kebap → Adana Kebap (5), Sütlaç → Mercimek Çorbası (5).
+- **Aşırı öğrenme:** son epoch'ta eğitim doğruluğu 0,836, doğrulama 0,769. Doğrulama eğrisi 40. epoch'ta hâlâ yavaş yükseliyor.
+
+### Dürüst notlar
+
+- **Tek tohum.** Tüm sayılar tek bir eğitimden gelir. Güven aralığı yalnızca test örneklemesinin belirsizliğini gösterir, eğitimin rastgeleliğini göstermez.
+- **Ablasyon yapılmadı** (görüntü boyutu, sınıf ağırlığı, etiket yumuşatma ayrı ayrı denenmedi). Çoklu tohum ve McNemar testi planlandı, çalıştırılmadı.
+- **Karşılaştırma:** aynı 34 sınıfla önceden eğitilmiş ConvNeXt-Tiny ince ayarıyla test doğruluğu 0,892 (makro-F1 0,892). Ders "modeli sıfırdan kuracaksınız" dediği için ana model sade CNN'dir; fark `logs/experiments.csv`'de kayıtlıdır.
+- **"Tanımıyorum" süzgeci kusurlu.** En yüksek softmax olasılığına eşik konur (0,291). Gerçek test fotoğraflarının %10,7'sini yanlışlıkla reddeder; yabancı görüntülerden Food-101'in %46'sını, çiçek fotoğraflarının %44'ünü reddeder. Yani yabancı görüntülerin yarısından fazlası geçer.
+- **Web kaynaklı veri.** Kalabalık ya da çok yemekli tabaklar modelin gördüğü dağılımın dışındadır. Harici 200 baklava fotoğrafında ilk tahmin doğruluğu %66,5 çıktı (test setinde %75).
+- **Kebap sınıfında etiket gürültüsü** olabilir; etiketler tek tek incelenmedi.
+
+## Ne kullandık?
+
+| Alan | Araç |
 |---|---|
-| Doğruluk | 0,839 (%95 GA 0,818–0,860) |
-| Makro-F1 | 0,832 (0,808–0,852) |
-| MCC | 0,832 |
-| Top-3 doğruluk | 0,944 |
-| ECE | 0,127 |
+| Dil | Python 3 |
+| Derin öğrenme | **PyTorch**, **torchvision** (model sıfırdan, torchvision yalnızca dönüşümler ve yardımcılar için) |
+| Arayüz | **PySide6** (Qt for Python): çerçevesiz pencere, çini motifli tasarım, kamera ve canlı tahmin |
+| Veri işleme | NumPy, pandas, PyArrow (parquet), Pillow |
+| Ölçüm ve istatistik | scikit-learn (metrikler), SciPy, bootstrap güven aralığı, McNemar testi, ECE |
+| Grafikler | Matplotlib (karışıklık matrisi ve eğriler) |
+| Veri indirme | Hugging Face Hub (`huggingface_hub`) |
+| Hızlandırma | Apple Silicon'da MPS, yoksa CPU |
+| Kayıt | Kendi günlük modülü (`src/log.py`): karar günlüğü, deney tablosu, serbest notlar |
 
-En zayıf sınıflar (F1): Karnıyarık 0,64, İzmir Köfte 0,72, Et Sote 0,74. En iyi: Biber Dolması, Yaprak Sarma, Hamsi (0,91). Bu sayı küçük bir CPU koşusundan; omurga karşılaştırması, çoklu tohum ve ablasyonlar yapılmadan rapora konmamalı.
+Yazı tipleri (DM Serif Display, Lato) `app/fonts/` içinde, kendi lisanslarıyla gelir.
+
+## Model
+
+Sade bir evrişimli ağ: 5 blok, her blokta `[Conv3×3 → BatchNorm → ReLU] × 2` ve (5. blok hariç) MaxPool. Kanal sayıları 32-64-128-256-256. Sonra global ortalama havuzlama (GAP), Dropout 0,3, 34 çıkışlı Dense katman ve softmax. Giriş 160×160×3.
+
+- **Parametre:** 2 362 626
+- **Eğitim:** AdamW (öğrenme oranı 0,002, kosinüs çizelgesi, ağırlık çürümesi 1e-4), grup boyutu 64, 40 epoch, etiket yumuşatma 0,1, sınıf ağırlıklı kayıp, erken durdurma (sabır 8). Apple GPU'sunda yaklaşık 82 dakika.
+- **Neden böyle?** Her seçimin gerekçesi ve elenen alternatifi `logs/decisions.md` içinde.
 
 ## Veri
 
-TurkishFoods-25: 11.461 görüntü, 25 sınıf (Kayıkçı, Başol, Dörter, UBMK 2019). Veri bu depoda yok; `python tools/download_data.py` indirir. Lisans belirsiz (görüntüler web kaynaklı), yalnızca yerel akademik kullanım.
+34 sınıf, iki kaynaktan:
 
-**Kopya temizliği.** Web'den toplanan veride aynı fotoğraf bölümler arasında olabilir. Ölçüm: train içinde 66 birebir kopya, test'in 10'u train'de birebir, yaklaşık %2,6'sı yakın-kopya (64 bit dHash, Hamming ≤ 4). Eval/test'ten çıkarıldı:
+- **25 sınıf:** TurkishFoods-25 (Kayıkçı, Başol, Dörter, UBMK 2019): Aşure, Baklava, Biber Dolması, Börek, Çiğ Köfte, Enginar, Et Sote, Gözleme, Hamsi, Hünkâr Beğendi, İçli Köfte, Ispanak, İzmir Köfte, Karnıyarık, Kebap, Kısır, Kuru Fasulye, Lahmacun, Lokum, Mantı, Mücver, Pirinç Pilavı, Simit, Taze Fasulye, Yaprak Sarma.
+- **9 sınıf eklendi:** Adana Kebap, İskender, Döner, Tantuni, Kokoreç, Menemen, Mercimek Çorbası, Kıymalı Pide, Sütlaç. Kaynak: Hugging Face `alpsahin/Turkish-Food-Dataset-v3`.
 
-| Bölüm | Ham | Temiz |
-|---|---|---|
-| train | 9168 | 9099 |
-| val | 1146 | 1115 |
-| test | 1147 | 1113 |
+**Kopya temizliği.** Web'den toplanan veride aynı fotoğraf bölümler arasında bulunabilir ve test sonucunu şişirir. MD5 (birebir) ve 64 bit dHash (Hamming ≤ 4, neredeyse aynı) ile temizlendi. Eşik sezgiseldir. Sonuç: eğitim 11 208, doğrulama 1 562, test 1 557 görüntü (toplam 14 327).
 
-Sınıflar dengesiz (en az 181, en çok 706 eğitim görüntüsü), bu yüzden sınıf ağırlıklı kayıp ve makro-F1 kullanılır.
+**Alan farkı (kestirme riski).** Eski ve yeni sınıfların görüntüleri farklı boyut ve JPEG sıkıştırmasında geldiği için model yemek yerine çözünürlüğü öğrenebilirdi. Görüntüler ortadan kırpılıp yeniden boyutlandırılır ve JPEG kalite 75 ile yeniden kodlanır. Bu riski tamamen sıfırlamaz.
 
-## Yöntem
+> **Veri bu depoda yok.** Lisansı belirsiz (görüntüler web kaynaklı); yalnızca yerel akademik kullanım içindir ve atıf zorunludur. Eğitilmiş ağırlık dosyaları (`*.pt`) da depoya konmadı; modeli kendin eğitebilirsin (aşağıda).
 
-- **Model:** torchvision, ImageNet önceden eğitilmiş omurga (resnet18, resnet50, efficientnet_b0 varsayılan, mobilenet_v3_large); son katman 25 sınıfa göre yeniden kurulur. Hocanın "kendi yazmanız" şartı bu projede gevşetildi; karar ve gerekçe `logs/decisions.md`'de. Savunma için `--no-pretrained` ablasyonu var.
-- **Eğitim:** Aşama 1 yalnız kafa, aşama 2 tüm ağ ince ayar (AdamW, kosinüs LR). Etiket yumuşatma 0,1. Erken durdurma doğrulama makro-F1 üzerinde.
-- **Değerlendirme:** Test'e eğitim sonunda bir kez bakılır. Doğruluk, makro precision/recall/F1, MCC, top-3, ECE, karışıklık matrisi, bootstrap %95 GA, McNemar (iki model), çoklu tohum ortalama ± std.
-- **Açıklanabilirlik:** Grad-CAM (Selvaraju ve ark., ICCV 2017, DOI: 10.1109/ICCV.2017.74).
-
-## "Tanımıyorum" (açık-küme reddi) ve ölçümü
-
-Softmax her görüntüye 25 sınıftan birini verir. Bunu önlemek için `python -m src.ood` bir "bu yemeklerden biri mi?" skoru (MSP, max-logit, enerji, Mahalanobis) karşılaştırır.
-Kurallar: eşik **yalnız ID doğrulama** kümesinden (%90 kabul); skor türü OOD verisinin **yarısında** seçilir, sonuçlar **ayrı tutulan diğer yarıda** raporlanır.
-OOD kümeleri: CIFAR-10, Tiny-ImageNet, Oxford-Flowers (yemek değil), Food-101 (Türk listesinde olmayan yemekler; baklava/dumpling/pilav benzerleri çıkarıldı).
-
-`r18_160_preview` (önizleme modeli) sonucu — seçilen skor: enerji, held-out ortalama AUROC 0,87:
-
-| Kabul oranı | ID test yanlış red | Reddedilen: CIFAR-10 | Tiny-ImgNet | Çiçek | Food-101* |
-|---|---|---|---|---|---|
-| %95 | %6 | %36 | %31 | %38 | %46 |
-| **%90 (varsayılan)** | **%11** | **%68** | **%46** | **%55** | **%63** |
-| %80 | %21 | %95 | %69 | %74 | %82 |
-| %70 | %33 | %98 | %83 | %87 | %91 |
-
-Dürüst yorum: ayrım var ama kusursuz değil; yemek-dışı görüntülerin yaklaşık yarısı varsayılan eşikte hâlâ kabul edilir. Zayıf önizleme modeli (160 px, 5 epoch) bunun bir nedenidir; son model ve `python -m src.ood <koşu>` yeniden çalıştırılmalıdır. Dış baklava (Food-101, 200 görüntü): top-1 %76,5, %81,5'i kabul edildi (web-kazıma testine göre düşüş: dağılım kayması).
-*Food-101 = yakın-OOD (en zor).
-
-## Model bir CNN mi?
-
-Evet. Tüm omurga seçenekleri (resnet18/50, efficientnet_b0, mobilenet_v3_large) **evrişimli sinir ağıdır**; ImageNet ile önceden eğitilmiş, son katmanı 25 sınıfa göre yeniden kurulmuştur. resnet18 = 11,2 milyon parametre.
-
-## Daha güçlü omurgalar ve Mac'te eğitim
-
-Aday omurgalar (hepsi CNN, ImageNet ön eğitimli): resnet18 (11,2 M parametre), resnet50, efficientnet_b0, mobilenet_v3_large, **efficientnet_v2_s (20,2 M)**, **convnext_tiny (27,8 M)**.
-Mac (Apple Silicon) için `train.py` GPU'yu otomatik seçer (CUDA yoksa MPS). Önerilen ortam:
+## Kurulum ve çalıştırma
 
 ```bash
-pip install torch torchvision          # macOS tekerleği MPS destekli
-export PYTORCH_ENABLE_MPS_FALLBACK=1   # MPS'te olmayan işlemler CPU'ya düşer
-python -m src.train --run cnx_s42 --model convnext_tiny --img-size 224 --batch-size 32
-```
-Bellek yetmezse `--batch-size 16`. Süre/başarı iddiası yapılmadı: bu sandbox'ta MPS yok, Mac'te ölçülecek ve `logs/experiments.csv`'ye düşecek.
-
-## Sınıf genişletme: 25 → 34 yemek (Adana Kebap, İskender, Döner, ...)
-
-Kullanıcı isteğiyle 9 sınıf eklendi: Adana Kebap, İskender, Döner, Tantuni, Kokoreç, Menemen, Mercimek Çorbası, Kıymalı Pide, Sütlaç. Kaynak: Hugging Face `alpsahin/Turkish-Food-Dataset-v3` (lisans belirsiz, etiketler YOLO tespit verisinden). **İnegöl köfte ve yağlama hiçbir açık sette yok**; kendi fotoğrafınla eklenir (aşağıda).
-
-```
-python tools/download_new_classes.py        # ≈200 MB, data/raw_new/ üretir (+ report.json)
-python -m src.train --run effb0_34_s42      # veri varsa otomatik 34 sınıf
-python -m src.ood effb0_34_s42              # her yeni model için yeniden
-python -m tools.review_kebap effb0_34_s42   # eski "Kebap" etiket çakışması (aşağıya bak)
-```
-
-Bilinmesi gereken üç dürüst nokta:
-
-1. **Alan farkı (kestirme riski).** Yeni görüntüler 256×256 kare ve ~45 KB, TurkishFoods-25 görüntüleri ~260×185 ve ~10 KB. Düzeltilmezse model yemeği değil çözünürlüğü öğrenir. Betik her yeni görüntüyü orijinal boyut dağılımından seçilen bir boyuta ortadan kırpıp küçültür ve benzer JPEG baytına kodlar; ardından yalnız (genişlik, yükseklik, bayt) ile "yeni mi eski mi" tahmini yapan bir sınıflandırıcının dengeli doğruluğunu `data/raw_new/report.json`'a yazar (sandbox denemesinde 0,62; 0,5 ideal). Tamamen sıfır değil, raporda belirtilmeli.
-2. **Set içi çoğaltma.** Adana Kebap'te 452 görüntünün 125'i (%28) birebir ya da yakın kopya çıktı; bunlar atılır. Eğitim sayıları ham sayıdan düşüktür.
-3. **Eski "Kebap" sınıfı karışık** (Adana, şiş, döner dürüm görüldü). `tools/review_kebap.py` eğitimdeki şüpheli görüntüleri model tahminiyle işaretler, kontak sayfası üretir; `--apply` ile eğitimden çıkarır (ya da `--relabel`). Val/test'e dokunulmaz: o kümelerdeki gürültü Kebap sınıfının sonuçlarını bir miktar kötüleştirir ve raporda yazılmalıdır.
-
-Yeni bir sınıf eklemek (örn. İnegöl Köfte): `src/config.py` içindeki `NEW_CLASSES`'e `{"name": "İnegöl Köfte", "hf": None}` ekle, fotoğrafları `data/own/İnegöl Köfte/` içine koy (sınıf başına ≥150 temiz görüntü), betiği yeniden çalıştır. Eski 25 sınıflı koşular (`cnx_s42` gibi) çalışmaya devam eder; yeni veriyle kıyaslamak için yeniden eğit.
-
-## Veri zenginleştirme (kendi fotoğrafların)
-
-Telefonla çektiğin fotoğrafları `data/extra/<Sınıf Adı>/` içine koy (ör. `data/extra/Mantı/1.jpg`) ve `--extra-dir data/extra` ile eğit.
-`src/extra.py` sızıntıyı engeller: eğitimde olanlar (MD5), doğrulama/test'e neredeyse aynı olanlar (dHash ≤ 4) ve kendi içindeki kopyalar atılır; **yalnızca eğitime** eklenir, val/test değişmez (eski-yeni sonuçlar karşılaştırılabilir).
-Ayrı bir "telefon fotoğrafı" test kümesi tutmak, web-kazıma testinin iyimserliğini ölçmenin en dürüst yoludur.
-
-## Çalıştırma
-
-```
+git clone https://github.com/MelihKotman/Turk-Yemegi-Tanima.git
+cd Turk-Yemegi-Tanima
+python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python tools/download_data.py
-python -m src.train --run effb0_s42
-python -m app.desktop_app --run effb0_s42
+
+python tools/download_data.py            # TurkishFoods-25 (25 sınıf)
+python tools/download_new_classes.py     # +9 sınıf (yaklaşık 200 MB)
+python tools/download_ood.py             # "Tanımıyorum" kalibrasyonu için yabancı görüntüler
+
+python -m src.train --run cnn_s42 --model simple_cnn   # sade CNN, ~80 dk (Apple GPU)
+python -m src.ood cnn_s42                              # "Tanımıyorum" eşiği
+python -m app.desktop_app --run cnn_s42                # uygulama
 ```
 
-## Kayıt (log)
+Diğer komutlar:
 
-`logs/decisions.md` (karar + gerekçe + elenen alternatif), `logs/experiments.csv` (her koşu otomatik), `logs/dev_log.md` (serbest notlar). GUI'deki "Günlük" sekmesinden de okunur ve not eklenir.
+```bash
+python -m src.train --run cnx34_s42 --model convnext_tiny   # hazır ağırlıklı karşılaştırma
+python -m src.compare summary cnn_s1 cnn_s2 cnn_s3          # çoklu tohum özeti
+python -m src.compare mcnemar cnn_s42 cnx34_s42             # iki modelin McNemar testi
+python -m tools.make_screenshots cnn_s42                    # README ekran görüntüleri
+```
+
+Bayrakların tam listesi: `python -m src.train --help`.
+
+## Dizin
+
+```
+app/        PySide6 arayüzü (Tanı, Model nasıl çalışıyor, Sonuçlar, Günlük)
+src/        config, veri (kopya temizliği), model, eğitim, değerlendirme, OOD, Grad-CAM, çıkarım
+tools/      veri indirme, etiket inceleme, ekran görüntüsü
+artifacts/  koşu çıktıları: metrics.json, history.csv, karışıklık matrisi, test tahminleri (ağırlıklar hariç)
+logs/       decisions.md (karar günlüğü), experiments.csv (deney tablosu), dev_log.md (notlar)
+docs/       README görselleri
+```
+
+## Kayıt (log) ve tekrarlanabilirlik
+
+Her anlamlı karar `logs/decisions.md` dosyasına (karar, gerekçe, elenen alternatif), her koşu `logs/experiments.csv` dosyasına otomatik, serbest notlar `logs/dev_log.md` dosyasına yazılır. Uygulamadaki "Günlük" sekmesi bunları okur ve not eklemene izin verir. Rapor ve makale yazarken buradan derlenir.
+
+## Yapılabilecekler
+
+1. Üç tohumla tekrar (ortalama ± standart sapma).
+2. Ablasyonlar: görüntü boyutu 160 / 224 / 288, sınıf ağırlığı, etiket yumuşatma.
+3. Veri artırma ve daha uzun eğitim.
+4. Zayıf sınıflarda (Kebap, Döner, Tantuni) etiket incelemesi.
+5. Grad-CAM ile hata analizi.
+6. Artık bağlantılı (ResNet tarzı) bloklarla daha derin ama yine sıfırdan bir ağ.
+7. Daha iyi "Tanımıyorum": ayrı bir "yemek değil" sınıfı.
 
 ## Kaynaklar
 
-- Kayıkçı Ş., Başol Y., Dörter E. (2019). Classification of Turkish cuisine with deep learning on mobile platform. UBMK 2019. DOI: doğrulanamadı (IEEE Xplore'dan kontrol edin).
-- Güngör C., Baltacı F., Erdem A., Erdem E. (2017). Turkish cuisine: a benchmark dataset with Turkish meals for food recognition. SIU 2017. DOI: 10.1109/siu.2017.7960494
-- Alp S. (2024). Transfer learning for Turkish cuisine classification. BSJ Eng Sci 7(6):1302–1309. DOI: 10.34248/bsengineering.1540980
-- He K. ve ark. (2016). Deep residual learning for image recognition. CVPR. DOI: 10.1109/CVPR.2016.90
-- Tan M., Le Q. (2019). EfficientNet. ICML. arXiv:1905.11946 (DOI: 10.48550/arXiv.1905.11946)
+- Kayıkçı Ş., Başol Y., Dörter E. (2019). Classification of Turkish cuisine with deep learning on mobile platform. UBMK 2019. DOI: 10.1109/UBMK.2019.8906992
+- Simonyan K., Zisserman A. (2015). Very deep convolutional networks for large-scale image recognition. DOI: 10.48550/arXiv.1409.1556
+- Ioffe S., Szegedy C. (2015). Batch normalization. DOI: 10.48550/arXiv.1502.03167
+- Lin M., Chen Q., Yan S. (2014). Network in network (global ortalama havuzlama). DOI: 10.48550/arXiv.1312.4400
+- Loshchilov I., Hutter F. (2019). Decoupled weight decay regularization (AdamW). DOI: 10.48550/arXiv.1711.05101
+- Szegedy C. ve ark. (2016). Rethinking the Inception architecture for computer vision (etiket yumuşatma). CVPR. DOI: 10.1109/CVPR.2016.308
+- Selvaraju R. ve ark. (2017). Grad-CAM. ICCV. DOI: 10.1109/ICCV.2017.74
+
+## Yazar
+
+Melih Yiğit Kotman, Bilgisayar Mühendisliği, Bolu Abant İzzet Baysal Üniversitesi.
